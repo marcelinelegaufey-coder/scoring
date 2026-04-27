@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecosystem Intelligence Scoring — Rinki Ohen Conseil</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --teal:#1D9E75;--teal-l:#E1F5EE;--teal-d:#085041;--teal-m:#0F6E56;
+  --green:#639922;--green-l:#EAF3DE;--green-d:#27500A;
+  --blue:#378ADD;--blue-l:#E6F1FB;--blue-d:#0C447C;
+  --amber:#BA7517;--amber-l:#FAEEDA;--amber-d:#633806;
+  --coral:#D85A30;--coral-l:#FAECE7;--coral-d:#712B13;
+  --purple:#534AB7;--purple-l:#EEEDFE;--purple-d:#26215C;
+  --bg:#FAF9F6;--white:#FFFFFF;
+  --text:#1C1C1A;--text-m:#6B6B65;--text-h:#9E9E96;
+  --border:rgba(28,28,26,0.12);--border-s:rgba(28,28,26,0.07);
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'DM Sans',sans-serif;
+  --r:10px;--r-s:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:320px 1fr;min-height:100vh}
+.sidebar{background:var(--white);border-right:0.5px solid var(--border);padding:0;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.main{padding:2rem;overflow-y:auto}
+
+/* SIDEBAR */
+.sidebar-header{padding:1.5rem 1.25rem 1rem;border-bottom:0.5px solid var(--border-s)}
+.brand{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:.5rem;display:flex;align-items:center;gap:6px}
+.brand-dot{width:4px;height:4px;border-radius:50%;background:var(--teal)}
+.sidebar-title{font-family:var(--serif);font-size:20px;font-weight:400;color:var(--text);line-height:1.25}
+.sidebar-title em{font-style:italic;color:var(--teal)}
+.sidebar-sub{font-size:12px;color:var(--text-h);margin-top:.25rem}
+
+/* CLIENT INFO */
+.client-section{padding:1rem 1.25rem;border-bottom:0.5px solid var(--border-s)}
+.client-label{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-h);margin-bottom:.5rem}
+.client-input{width:100%;padding:.5rem .75rem;font-size:13px;font-family:var(--sans);border:0.5px solid var(--border);border-radius:var(--r-s);background:var(--bg);color:var(--text);outline:none;margin-bottom:.5rem;transition:border-color .2s}
+.client-input:focus{border-color:var(--teal)}
+.client-input::placeholder{color:var(--text-h)}
+
+/* INDICES SCORES */
+.indices-section{padding:1rem 1.25rem;border-bottom:0.5px solid var(--border-s);flex:1}
+.indices-label{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-h);margin-bottom:.75rem}
+.index-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.625rem}
+.index-name{font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px}
+.index-score-val{font-family:var(--serif);font-size:18px;font-weight:400}
+.index-bar-wrap{flex:1;height:3px;background:var(--border-s);border-radius:2px;margin:0 10px;overflow:hidden}
+.index-bar{height:100%;border-radius:2px;transition:width .4s ease}
+
+/* RADAR */
+.radar-wrap{padding:1rem 1.25rem;border-top:0.5px solid var(--border-s)}
+.radar-label{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-h);margin-bottom:.75rem}
+
+/* MAIN CONTENT */
+.section-block{margin-bottom:2.5rem}
+.section-header{display:flex;align-items:center;gap:12px;padding:1rem 1.25rem;border-radius:var(--r);margin-bottom:1.25rem}
+.section-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:0.5px solid var(--border)}
+.section-meta .s-num{font-size:10px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;margin-bottom:.2rem}
+.section-meta h2{font-family:var(--serif);font-size:22px;font-weight:400;line-height:1.2}
+.section-meta .s-sub{font-size:12px;color:var(--text-m);margin-top:.2rem}
+
+.sub-label{font-size:10px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--text-h);margin:1.25rem 0 .75rem;padding-bottom:.375rem;border-bottom:0.5px solid var(--border-s)}
+
+/* QUESTION CARD */
+.q-card{background:var(--white);border:0.5px solid var(--border-s);border-radius:var(--r);margin-bottom:.75rem;overflow:hidden;transition:border-color .2s}
+.q-card.key-q{border-left:3px solid var(--teal)}
+.q-card.data-q{border-left:3px solid var(--amber)}
+.q-card.key-data-q{border-left:3px solid var(--teal)}
+.q-top{display:flex;align-items:flex-start;gap:10px;padding:.875rem 1rem .625rem}
+.q-num-badge{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;margin-top:1px}
+.q-content{flex:1}
+.q-title{font-size:13px;font-weight:500;color:var(--text);line-height:1.55;margin-bottom:.25rem}
+.q-badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.375rem}
+.q-badge{font-size:10px;padding:1px 7px;border-radius:20px;font-weight:500}
+.q-badge-key{background:var(--teal-l);color:var(--teal-d)}
+.q-badge-data{background:var(--amber-l);color:var(--amber-d)}
+.q-indices-row{display:flex;gap:5px;flex-wrap:wrap}
+.q-index-tag{font-size:10px;padding:1px 7px;border-radius:20px;font-weight:500}
+
+/* SLIDER */
+.q-slider{padding:.5rem 1rem .875rem 3.25rem}
+.slider-row{display:flex;align-items:center;gap:10px}
+input[type="range"]{-webkit-appearance:none;flex:1;height:3px;background:var(--border);border-radius:2px;outline:none;cursor:pointer}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--teal);border:2px solid var(--white);box-shadow:0 0 0 1px var(--teal);cursor:pointer;transition:transform .15s}
+input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--teal);border:2px solid var(--white);cursor:pointer}
+.slider-val{font-family:var(--serif);font-size:16px;font-weight:400;color:var(--teal);min-width:20px;text-align:right}
+.slider-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text-h);margin-top:.35rem}
+
+/* ANCHOR PANEL */
+.anchor-toggle{display:flex;align-items:center;gap:6px;padding:.375rem 1rem .375rem 3.25rem;cursor:pointer;border-top:0.5px solid var(--border-s);transition:background .15s}
+.anchor-toggle:hover{background:var(--bg)}
+.anchor-toggle-label{font-size:11px;color:var(--teal);font-weight:500}
+.anchor-toggle-icon{font-size:10px;color:var(--teal);transition:transform .2s}
+.anchor-toggle-icon.open{transform:rotate(180deg)}
+.anchor-panel{display:none;padding:.75rem 1rem;background:var(--bg);border-top:0.5px solid var(--border-s)}
+.anchor-panel.visible{display:block}
+.anchor-level{margin-bottom:.75rem;padding:.625rem .875rem;border-radius:var(--r-s);border:0.5px solid var(--border-s)}
+.anchor-level-header{display:flex;align-items:center;gap:8px;margin-bottom:.4rem}
+.anchor-score-dot{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+.anchor-level-label{font-size:11px;font-weight:500;color:var(--text)}
+.anchor-signals{list-style:none;padding:0}
+.anchor-signals li{font-size:11px;color:var(--text-m);line-height:1.6;padding:.15rem 0 .15rem .875rem;position:relative}
+.anchor-signals li::before{content:"→";position:absolute;left:0;color:var(--text-h);font-size:10px}
+.anchor-dual{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:.5rem}
+.anchor-idx-box{padding:.375rem .625rem;border-radius:var(--r-s);border:0.5px solid var(--border-s);background:var(--white)}
+.anchor-idx-label{font-size:9px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.2rem}
+.anchor-idx-text{font-size:10px;color:var(--text-m);line-height:1.45}
+.anchor-note{font-size:11px;color:var(--text-h);font-style:italic;margin-top:.4rem;line-height:1.5;padding-top:.4rem;border-top:0.5px solid var(--border-s)}
+
+/* CHARTS */
+.charts-section{margin-bottom:2.5rem}
+.charts-title{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--text);margin-bottom:.25rem}
+.charts-sub{font-size:13px;color:var(--text-m);margin-bottom:1.5rem}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.chart-card{background:var(--white);border:0.5px solid var(--border-s);border-radius:var(--r);padding:1rem 1.25rem}
+.chart-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem}
+.chart-card-name{font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px}
+.chart-card-score{font-family:var(--serif);font-size:22px;font-weight:400}
+
+/* PORTRAIT */
+.portrait-section{margin-bottom:2.5rem}
+.portrait-title{font-family:var(--serif);font-size:22px;font-weight:400;margin-bottom:1.25rem}
+.portrait-box{background:var(--white);border:0.5px solid var(--border-s);border-radius:var(--r);padding:1.5rem}
+.portrait-organism{font-family:var(--serif);font-size:28px;font-weight:300;color:var(--teal-d);margin-bottom:.5rem}
+.portrait-score{font-size:13px;color:var(--text-m);margin-bottom:1rem;padding-bottom:1rem;border-bottom:0.5px solid var(--border-s)}
+.portrait-text{font-family:var(--serif);font-size:17px;font-weight:300;line-height:1.8;color:var(--text);margin-bottom:1rem}
+.portrait-levers{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem}
+.lever-box{padding:.75rem 1rem;border-radius:var(--r-s);border:0.5px solid var(--border-s)}
+.lever-label{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text-h);margin-bottom:.25rem}
+.lever-val{font-size:13px;font-weight:500;color:var(--text)}
+.btn-copy{display:flex;align-items:center;gap:6px;padding:.625rem 1.25rem;background:var(--teal);color:var(--white);border:none;border-radius:var(--r-s);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:background .15s}
+.btn-copy:hover{background:var(--teal-m)}
+.btn-reset{display:flex;align-items:center;gap:6px;padding:.625rem 1.25rem;background:transparent;color:var(--text-m);border:0.5px solid var(--border);border-radius:var(--r-s);font-size:12px;cursor:pointer;font-family:var(--sans);margin-top:.75rem;transition:background .15s}
+.btn-reset:hover{background:var(--bg)}
+.action-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
+
+/* MAIN HEADER */
+.main-header{margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:0.5px solid var(--border-s)}
+.main-header h1{font-family:var(--serif);font-size:32px;font-weight:300;color:var(--text);margin-bottom:.25rem}
+.main-header h1 em{font-style:italic;color:var(--teal)}
+.main-header p{font-size:13px;color:var(--text-m)}
+
+/* DIVIDER */
+.divider{border:none;border-top:0.5px solid var(--border-s);margin:2rem 0}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:relative;height:auto}
+  .charts-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="brand"><span class="brand-dot"></span>Rinki Ohen Conseil</div>
+    <div class="sidebar-title">Ecosystem<br><em>Intelligence Scoring™</em></div>
+    <div class="sidebar-sub">Outil praticien · Post-entretien</div>
+  </div>
+
+  <div class="client-section">
+    <div class="client-label">Client</div>
+    <input class="client-input" id="clientName" placeholder="Nom de l'organisation" oninput="updatePortrait()">
+    <input class="client-input" id="clientDate" type="date" oninput="updatePortrait()">
+  </div>
+
+  <div class="indices-section">
+    <div class="indices-label">Indices de vitalité</div>
+    <div id="indicesSidebar"></div>
+  </div>
+
+  <div class="radar-wrap">
+    <div class="radar-label">Portrait radar</div>
+    <canvas id="radarChart" width="260" height="260"></canvas>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="main-header">
+    <h1>Audit d'entrée — <em>Portrait vivant</em></h1>
+    <p>Saisissez un score de 1 à 5 par question selon ce que vous avez observé et entendu. Les indices se calculent en temps réel.</p>
+  </div>
+
+  <div id="questionsContainer"></div>
+
+  <hr class="divider">
+
+  <!-- CHARTS -->
+  <div class="charts-section">
+    <div class="charts-title">Détail par indice</div>
+    <div class="charts-sub">Contribution de chaque question à l'indice — visualisation des forces et des fragilités</div>
+    <div class="charts-grid" id="chartsGrid"></div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- PORTRAIT -->
+  <div class="portrait-section">
+    <div class="portrait-title">Portrait de l'écosystème</div>
+    <div class="portrait-box">
+      <div class="portrait-organism" id="portraitOrganism">—</div>
+      <div class="portrait-score" id="portraitScore">Complétez le scoring pour révéler le portrait</div>
+      <div class="portrait-text" id="portraitText">Le portrait narratif apparaîtra ici une fois les questions complétées.</div>
+      <div class="portrait-levers" id="portraitLevers"></div>
+      <div class="action-row">
+        <button class="btn-copy" onclick="copyPortrait()">Copier pour Notion</button>
+        <button class="btn-reset" onclick="resetAll()">Réinitialiser</button>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const INDICES = [
+  {id:'coh', name:'Cohérence', icon:'🌱', color:'#1D9E75', bg:'#E1F5EE', dark:'#085041'},
+  {id:'cir', name:'Circulation', icon:'🌊', color:'#639922', bg:'#EAF3DE', dark:'#27500A'},
+  {id:'res', name:'Résilience', icon:'🌳', color:'#BA7517', bg:'#FAEEDA', dark:'#633806'},
+  {id:'vit', name:'Vitalité humaine', icon:'🐟', color:'#378ADD', bg:'#E6F1FB', dark:'#0C447C'},
+  {id:'ada', name:'Adaptabilité', icon:'🌀', color:'#D85A30', bg:'#FAECE7', dark:'#712B13'},
+  {id:'reg', name:'Régénération', icon:'♻️', color:'#534AB7', bg:'#EEEDFE', dark:'#26215C'},
+];
+
+const SECTIONS = [
+  {
+    id:'s1', num:1, title:"Raison d'être, Identité & Data",
+    sub:"Ce qui ne change pas quand tout change", icon:'🌱',
+    color:'#1D9E75', bg:'#E1F5EE', dark:'#085041',
+    subSections:[
+      {label:"Identité & sens", questions:[
+        {id:'s1q1',num:1,title:"Raison d'être en une phrase",text:"En une phrase, quelle est la raison d'être de votre organisation — non pas ce qu'elle fait, mais pourquoi elle existe ?",indices:['coh'],key:false,data:false},
+        {id:'s1q2',num:2,title:"Convergence de la raison d'être",text:"Si vous demandiez à 5 personnes différentes de formuler cette raison d'être, obtiendriez-vous 5 réponses convergentes ?",indices:['coh','vit'],key:false,data:false},
+        {id:'s1q3',num:3,title:"Valeurs non-négociables",text:"Quelles sont les 3 valeurs non-négociables de votre organisation — celles que vous ne sacrifieriez pas même sous pression économique ?",indices:['coh'],key:false,data:false},
+        {id:'s1q4',num:4,title:"Décisions et valeurs",text:"Dans quelle mesure les décisions stratégiques des 12 derniers mois reflètent-elles ces valeurs ?",indices:['coh','ada'],key:false,data:false},
+        {id:'s1q5',num:5,title:"Tensions visibles ⭐",text:"Y a-t-il une tension visible entre ce que l'organisation affirme être et ce qu'elle fait au quotidien ? Si oui, où se manifeste-t-elle ?",indices:['coh'],key:true,data:false,
+          anchors:{
+            low:{label:"Dormance — Le système ne se voit pas",signals:["Le dirigeant ne voit aucune tension, défend le statu quo avec conviction.","Les valeurs affichées sont récitées comme un slogan — sans exemple concret.","Réponse type : \"Non, tout le monde est aligné ici.\"","Ou : tension évidente dans la pièce mais totalement niée."],dual:[{idx:'coh',text:"L'écart entre valeurs proclamées et pratiques réelles est le signal le plus révélateur de cohérence."}],note:"Ce que tu ressens dans la pièce contredit ce qui est dit. L'absence de tension perçue est elle-même la tension."},
+            mid:{label:"Transition — Le système commence à se voir",signals:["Le dirigeant nomme une tension mais la situe à l'extérieur de lui — \"c'est l'équipe\", \"c'est le marché\".","Il reconnaît l'écart mais ne sait pas encore comment le réduire.","Il commence à s'inclure dans la tension vers la fin de la réponse."],dual:[{idx:'coh',text:"La conscience existe mais elle est encore partielle. C'est le territoire le plus fréquent — et le plus fertile."}],note:"La conscience existe mais elle est encore partielle. C'est le territoire le plus fréquent — et le plus fertile pour ton intervention."},
+            high:{label:"Vivant — Le système se voit et agit",signals:["Il nomme la tension clairement, précisément, sans esquive.","Il s'y inclut pleinement — \"c'est moi qui ai laissé ça s'installer\".","Il a déjà commencé à travailler cette tension — actions concrètes en cours."],dual:[{idx:'coh',text:"Cette personne est prête. L'audit sera une confirmation et un accélérateur."}],note:"Cette personne est prête. L'audit sera une confirmation et un accélérateur — pas une révélation difficile à encaisser."}
+          }
+        },
+        {id:'s1q6',num:6,title:"Vision à 5 ans",text:"Dans 5 ans, qu'est-ce qui doit absolument avoir changé ? Et qu'est-ce qui doit absolument rester intact ?",indices:['coh','ada'],key:false,data:false},
+      ]},
+      {label:"Data & systèmes de mesure", questions:[
+        {id:'s1q7',num:7,title:"Mesure de l'alignement",text:"Mesurez-vous actuellement l'alignement entre votre raison d'être et vos opérations quotidiennes ? Quels outils ?",indices:['coh','reg'],key:false,data:true},
+        {id:'s1q8',num:8,title:"Données sur l'engagement",text:"Collectez-vous des données sur l'engagement et le sentiment d'appartenance ? Quels canaux, quelle fréquence, quels outils ?",indices:['vit','reg'],key:false,data:true},
+        {id:'s1q9',num:9,title:"Data → décisions ⭐",text:"Ces données, une fois collectées, produisent-elles des décisions visibles et traçables — ou restent-elles dans des rapports que personne ne relit ?",indices:['coh','cir'],key:true,data:true,
+          anchors:{
+            low:{label:"Dormance — La donnée existe mais ne circule pas",signals:["Les données sont collectées mais personne ne sait où elles vont.","Le dirigeant ne peut pas nommer une décision récente qui en a découlé.","Réponse type : \"On fait un baromètre annuel mais je ne suis pas sûr de ce qu'on en fait.\""],dual:[{idx:'coh',text:"Illusion de pilotage — l'organisation croit se piloter sans le faire vraiment."},{idx:'cir',text:"L'information ne circule pas — elle est prisonnière des rapports."}],note:"L'illusion de pilotage est souvent plus dangereuse que l'absence de données."},
+            mid:{label:"Transition — La donnée commence à produire de l'action",signals:["Certaines données produisent des décisions mais de façon sélective.","Les données financières sont bien utilisées, les données humaines beaucoup moins.","Réponse type : \"On utilise nos chiffres de vente mais pour l'engagement c'est plus flou.\""],dual:[{idx:'coh',text:"Pilotage partiel — limité au financier."},{idx:'cir',text:"Circulation sélective — certains flux passent, d'autres non."}],note:"L'organisation pilote son moteur mais ignore ses passagers."},
+            high:{label:"Vivant — La donnée est au service de la décision",signals:["Il cite spontanément des décisions récentes issues de données collectées.","Les résultats des surveys sont partagés avec les équipes et donnent lieu à des plans d'action.","Réponse type : \"Quand notre baromètre a montré une baisse, on a organisé trois ateliers et mesuré l'impact.\""],dual:[{idx:'coh',text:"Culture de l'apprentissage actif — la donnée est un signal vivant."},{idx:'cir',text:"L'information circule dans les deux sens — du terrain vers le haut et inversement."}],note:"Cette organisation traite la donnée comme un signal vivant, pas comme une archive. C'est rare."}
+          }
+        },
+        {id:'s1q10',num:10,title:"Dimensions non mesurées",text:"Y a-t-il des dimensions importantes — culture, cohésion, sens — dont vous savez qu'elles ne sont pas mesurées ?",indices:['reg'],key:false,data:true},
+      ]}
+    ]
+  },
+  {
+    id:'s2', num:2, title:"Structure hiérarchique, Gouvernance & Data",
+    sub:"Comment les décisions circulent", icon:'🌳',
+    color:'#639922', bg:'#EAF3DE', dark:'#27500A',
+    subSections:[
+      {label:"Structure & circulation décisionnelle", questions:[
+        {id:'s2q1',num:1,title:"Structure hiérarchique",text:"Combien de niveaux hiérarchiques, comment sont-ils organisés, quel est l'effectif total ?",indices:['cir'],key:false,data:false},
+        {id:'s2q2',num:2,title:"Décisions et validation",text:"Estimez le % de décisions quotidiennes nécessitant une validation managériale.",indices:['cir','ada'],key:false,data:false},
+        {id:'s2q3',num:3,title:"Autorité décisionnelle",text:"Qui a le droit de décider quoi, sans demander la permission ? Est-ce formalisé ?",indices:['cir'],key:false,data:false},
+        {id:'s2q4',num:4,title:"Délai de correction ⭐",text:"Combien de temps s'écoule entre l'identification d'un problème terrain et une décision de correction ?",indices:['cir','res'],key:true,data:false,
+          anchors:{
+            low:{label:"Dormance — Le signal se perd avant d'atteindre une décision",signals:["Le dirigeant ne sait pas répondre — il n'a jamais mesuré ce délai.","Les problèmes remontent via plusieurs niveaux avant d'atteindre quelqu'un qui décide.","Le délai évoqué est de plusieurs semaines ou mois.","Des problèmes connus depuis longtemps n'ont toujours pas été adressés."],dual:[{idx:'cir',text:"Signal lent, filtré, qui se perd en chemin — la valeur s'évapore dans la hiérarchie."},{idx:'res',text:"Les problèmes s'accumulent comme des dettes organisationnelles — ils grandissent silencieusement."}],note:"Un système lent à corriger accumule des dettes organisationnelles. Chaque semaine de délai est une semaine où le problème grossit."},
+            mid:{label:"Transition — Le signal circule mais avec friction",signals:["Le délai est de quelques jours à deux semaines selon la nature du problème.","Les problèmes opérationnels sont traités rapidement — les problèmes humains, beaucoup moins.","La vitesse dépend souvent de qui identifie le problème."],dual:[{idx:'cir',text:"L'organisation distingue les urgences des signaux faibles — mais ne traite que les premières."},{idx:'res',text:"Les signaux faibles s'accumulent jusqu'à devenir des urgences à leur tour."}],note:"L'organisation traite les urgences mais ignore les signaux faibles. Ces derniers deviendront les prochaines urgences."},
+            high:{label:"Vivant — Le signal déclenche une réponse naturelle et rapide",signals:["Le délai est de quelques heures à 48h pour la majorité des problèmes terrain.","Les équipes ont l'autorité d'agir localement sans remonter systématiquement.","La rapidité est homogène — elle ne dépend pas du niveau hiérarchique."],dual:[{idx:'cir',text:"Intelligence distribuée au bord du système — là où les choses se passent réellement."},{idx:'res',text:"L'organisation corrige, apprend, et sort plus solide de chaque ajustement."}],note:"Cette organisation ressemble à une colonie de fourmis — l'intelligence est distribuée au bord du système."}
+          }
+        },
+        {id:'s2q5',num:5,title:"Goulots d'étranglement",text:"Y a-t-il des personnes ou équipes qui concentrent un pouvoir décisionnel disproportionné ?",indices:['cir'],key:false,data:false},
+      ]},
+      {label:"Espaces d'échange & écoute", questions:[
+        {id:'s2q6',num:6,title:"Espaces d'échange ⭐",text:"Quels espaces formels existent pour que les équipes s'expriment ? Ces retours produisent-ils des changements visibles et traçables ?",indices:['cir','vit'],key:true,data:false,
+          anchors:{
+            low:{label:"Dormance — Les équipes parlent dans le vide",signals:["Il n'existe pas d'espace formel — ou il existait et a été abandonné.","Réponse type : \"On a essayé les surveys mais les gens ne répondent plus — ils ont l'impression que ça ne sert à rien.\"","Les équipes ont appris à ne plus s'exprimer — le silence est une réponse en soi."],dual:[{idx:'cir',text:"L'information ne remonte pas — le système est sourd à ses propres signaux."},{idx:'vit',text:"Le désengagement silencieux s'installe — les talents les plus autonomes partent en premier."}],note:"Le silence des équipes n'est jamais neutre. C'est une décision collective de ne plus investir dans un système qui n'écoute pas."},
+            mid:{label:"Transition — Les espaces existent mais l'écoute est incomplète",signals:["Des espaces formels existent — réunions, entretiens annuels, parfois surveys.","Certains retours produisent des actions — mais de façon sélective et non systématique.","Réponse type : \"On a des réunions d'équipe mais les vrais sujets se disent rarement en réunion.\""],dual:[{idx:'cir',text:"Les signaux confortables passent, les signaux difficiles se bloquent."},{idx:'vit',text:"L'engagement est conditionnel — les équipes participent sans vraiment y croire."}],note:"L'organisation a les outils mais pas encore la culture. Les espaces d'échange sont des cases cochées plutôt que des lieux vivants."},
+            high:{label:"Vivant — L'écoute produit du mouvement",signals:["Les espaces sont variés, réguliers, et adaptés aux différents profils.","Chaque retour donne lieu à une réponse visible — même \"on a entendu, on ne peut pas agir maintenant, voici pourquoi\".","Les résultats des surveys sont partagés avec les équipes elles-mêmes."],dual:[{idx:'cir',text:"L'information circule dans les deux sens — du terrain vers le haut, et des décisions vers le bas."},{idx:'vit',text:"L'engagement est nourri — les équipes investissent parce qu'elles se sentent entendues."}],note:"Cette organisation a compris que l'écoute sans action détruit la confiance plus vite que l'absence d'écoute. Elle ferme la boucle."}
+          }
+        },
+        {id:'s2q7',num:7,title:"Voix du terrain",text:"Les équipes de terrain ont-elles leur mot à dire dans les décisions qui les concernent directement ?",indices:['cir','vit'],key:false,data:false},
+        {id:'s2q8',num:8,title:"Désaccords stratégiques",text:"Comment les désaccords stratégiques sont-ils traités — existe-t-il un protocole formel ?",indices:['res','vit'],key:false,data:false},
+        {id:'s2q9',num:9,title:"Restructurations passées",text:"Votre organisation a-t-elle connu des restructurations ces 3 dernières années ? Qu'est-ce que ça a produit ?",indices:['ada','res'],key:false,data:false},
+      ]},
+      {label:"Data & outils de gouvernance", questions:[
+        {id:'s2q10',num:10,title:"Outils de gouvernance",text:"Utilisez-vous des outils pour suivre vos rituels de gouvernance — comités, OKRs, tableaux de bord ?",indices:['coh','cir'],key:false,data:true},
+        {id:'s2q11',num:11,title:"Mesure de la gouvernance",text:"Mesurez-vous la vitesse et la qualité de vos prises de décision — délais, taux d'exécution ?",indices:['cir','ada'],key:false,data:true},
+      ]}
+    ]
+  },
+  {
+    id:'s3', num:3, title:"Ressources humaines, Talents & Vitalité",
+    sub:"Les habitants de l'écosystème", icon:'🐟',
+    color:'#378ADD', bg:'#E6F1FB', dark:'#0C447C',
+    subSections:[
+      {label:"Composition & données démographiques", questions:[
+        {id:'s3q1',num:1,title:"Composition & démographie",text:"Répartition hommes/femmes, tranches d'âge, diversité des profils, ratio ancienneté. Ces données sont-elles formellement suivies ?",indices:['vit','res'],key:false,data:false},
+        {id:'s3q2',num:2,title:"Mobilisation des talents",text:"Les talents sont-ils mobilisés selon leurs vraies compétences — ou selon les cases disponibles dans l'organigramme ?",indices:['vit','cir'],key:false,data:false},
+        {id:'s3q3',num:3,title:"Turnover & résilience",text:"Quel est votre taux de turnover sur 12 mois ? Délai moyen entre départ et remplacement opérationnel ?",indices:['res','vit'],key:false,data:false},
+        {id:'s3q4',num:4,title:"Raisons réelles des départs",text:"Connaissez-vous les raisons réelles pour lesquelles vos talents partent — au-delà des réponses de façade ?",indices:['vit','reg'],key:false,data:false},
+        {id:'s3q5',num:5,title:"Talents invisibles ⭐",text:"Y a-t-il des personnes sous-utilisées — des talents invisibles qui portent plus que ce que leur rôle leur permet d'exprimer ?",indices:['vit','cir'],key:true,data:false,
+          anchors:{
+            low:{label:"Dormance — Les talents sont des fonctions, pas des personnes",signals:["Le dirigeant ne comprend pas la question — il répond en termes de postes et de performance.","Il ne voit pas ses équipes au-delà de leurs fiches de poste.","Réponse type : \"Non, chacun fait son travail.\" — sans hésitation, sans nuance.","Il cite des personnes sous-performantes plutôt que sous-utilisées."],dual:[{idx:'vit',text:"Les talents sont extractifs — on prend ce dont on a besoin, on ignore le reste."},{idx:'cir',text:"L'intelligence distribuée n'existe pas — le système ne sait pas ce qu'il sait."}],note:"Un dirigeant qui ne voit pas ses talents invisibles ne voit pas réellement son organisation. Il gère des fonctions."},
+            mid:{label:"Transition — Le dirigeant voit mais ne sait pas comment agir",signals:["Il hésite avant de répondre — la question touche quelque chose de réel.","Il cite une ou deux personnes précises avec une forme de regret.","Il reconnaît le problème mais l'attribue à des contraintes externes — budget, structure.","Réponse type : \"Oui, j'ai quelqu'un qui pourrait faire tellement plus mais son poste ne lui laisse pas la place.\""],dual:[{idx:'vit',text:"La frustration des talents sous-utilisés génère un désengagement progressif."},{idx:'cir',text:"Des compétences précieuses existent mais ne circulent pas — bloquées par la structure."}],note:"C'est souvent ici que réside ton levier le plus immédiat. Le dirigeant voit le problème — il a juste besoin d'un cadre."},
+            high:{label:"Vivant — Les talents sont vus, nommés et mobilisés",signals:["Il répond sans hésiter — il connaît ses talents au-delà de leurs titres.","Il a des mécanismes actifs pour identifier et mobiliser les compétences cachées.","Réponse type : \"On a quelqu'un en support avec des compétences data — on lui a créé un rôle transverse.\""],dual:[{idx:'vit',text:"Les talents sont régénérés par leur propre utilisation — être vu et mobilisé nourrit l'engagement."},{idx:'cir',text:"L'intelligence circule librement — les compétences vont là où elles sont utiles."}],note:"Cette organisation ressemble à un banc de poissons — la nourricière d'hier devient l'architecte."}
+          }
+        },
+      ]},
+      {label:"Énergie, engagement & régénération", questions:[
+        {id:'s3q6',num:6,title:"État d'énergie ⭐",text:"Comment décririez-vous l'état d'énergie général de vos équipes ? Comment le mesurez-vous — fréquence, outils ?",indices:['vit','reg'],key:true,data:true,
+          anchors:{
+            low:{label:"Dormance — L'énergie est extraite, pas régénérée",signals:["Il décrit un état d'épuisement visible — absentéisme, turnover, tensions.","Il n'a aucun outil de mesure — il pilote à l'intuition ou nie le problème.","Réponse type : \"Les équipes sont fatiguées mais c'est normal dans notre secteur.\"","Ou il dit que tout va bien mais ses mots contredisent cette affirmation."],dual:[{idx:'vit',text:"L'écosystème humain est en épuisement systémique — les signaux d'alarme sont ignorés."},{idx:'reg',text:"Aucun mécanisme de régénération n'existe — l'organisation extrait sans replanter."}],note:"L'épuisement nié est plus dangereux que l'épuisement reconnu. Quand un dirigeant normalise la fatigue, il a perdu contact avec son écosystème."},
+            mid:{label:"Transition — L'énergie est perçue mais pas pilotée",signals:["Il décrit un état stable mais fragile — \"ça tient mais c'est tendu par moments\".","Il a une perception intuitive mais aucun outil de mesure formel.","Il fait la distinction entre les équipes — certaines en expansion, d'autres en tension."],dual:[{idx:'vit',text:"La vitalité est inégale — certaines parties fleurissent pendant que d'autres s'épuisent."},{idx:'reg',text:"La régénération est intuitive et ponctuelle — dépend de la bonne volonté, pas d'un système."}],note:"Ce dirigeant voit son écosystème mais ne sait pas encore comment le piloter. Il a besoin d'un cadre."},
+            high:{label:"Vivant — L'énergie est pilotée et régénérée activement",signals:["Il décrit un état d'expansion ou de stabilité solide avec des exemples concrets.","Il dispose d'outils de mesure réguliers — pulse surveys, 1:1 structurés.","Réponse type : \"On fait un pulse mensuel — quand je vois un signal de tension, on agit dans la semaine.\""],dual:[{idx:'vit',text:"L'écosystème humain est vivant et conscient de lui-même — il se surveille et s'ajuste en continu."},{idx:'reg',text:"La régénération est systémique — intégrée dans le design de l'organisation."}],note:"Cette organisation traite l'énergie humaine comme la sève d'un arbre — elle sait qu'elle doit circuler et se renouveler."}
+          }
+        },
+        {id:'s3q7',num:7,title:"Conditions de régénération",text:"Votre organisation crée-t-elle des conditions de régénération — temps de récupération, droit à l'erreur, congés réellement pris ?",indices:['reg','vit'],key:false,data:false},
+        {id:'s3q8',num:8,title:"Initiatives spontanées",text:"Les initiatives spontanées — idées non sollicitées, projets sans validation — sont-elles encouragées ou freinées ?",indices:['ada','vit'],key:false,data:false},
+      ]},
+      {label:"Outils RH & gestion des talents", questions:[
+        {id:'s3q9',num:9,title:"Outils RH & talents",text:"Quels outils RH utilisez-vous — 9-Grid, 360°, Workday, BambooHR ? Fréquence, utilisateurs ?",indices:['vit','reg'],key:false,data:true},
+        {id:'s3q10',num:10,title:"Suivi des compétences",text:"Disposez-vous d'un système de suivi des compétences et trajectoires individuelles ? Est-il réellement utilisé ?",indices:['vit','reg'],key:false,data:true},
+        {id:'s3q11',num:11,title:"Données RH manquantes",text:"Y a-t-il des données RH que vous aimeriez avoir et que vous n'avez pas ?",indices:['reg'],key:false,data:true},
+      ]}
+    ]
+  },
+  {
+    id:'s4', num:4, title:"Processus, Systèmes & Flux opérationnels",
+    sub:"Comment le travail circule réellement", icon:'⚙️',
+    color:'#D85A30', bg:'#FAECE7', dark:'#712B13',
+    subSections:[
+      {label:"Processus & flux de travail", questions:[
+        {id:'s4q1',num:1,title:"Processus critiques",text:"Quels sont les 3 processus les plus critiques — ceux dont l'interruption aurait l'impact le plus immédiat ?",indices:['res','cir'],key:false,data:false},
+        {id:'s4q2',num:2,title:"Documentation des processus",text:"Ces processus sont-ils documentés, connus de tous, réellement suivis — ou vivent-ils dans les têtes de quelques personnes ?",indices:['res','reg'],key:false,data:false},
+        {id:'s4q3',num:3,title:"Frictions opérationnelles ⭐",text:"Où se situent les principales frictions — les endroits où le travail ralentit, se bloque, ou se perd systématiquement ?",indices:['cir','ada'],key:true,data:false,
+          anchors:{
+            low:{label:"Dormance — Les frictions sont invisibles ou normalisées",signals:["Il ne voit pas de frictions — ou il les considère inhérentes à son secteur.","Les mêmes problèmes opérationnels reviennent depuis des mois sans être adressés.","Les équipes ont développé des contournements informels que personne ne connaît officiellement.","Réponse type : \"On a quelques lenteurs comme partout, mais c'est gérable.\""],dual:[{idx:'cir',text:"Le travail se bloque aux mêmes endroits en boucle — la valeur se perd dans les frictions."},{idx:'ada',text:"Le système ne s'adapte pas — il subit ses propres contraintes sans les questionner."}],note:"Les contournements informels sont le signe le plus révélateur. Quand les équipes bricolent, le design organisationnel est en désaccord avec la réalité du travail."},
+            mid:{label:"Transition — Les frictions sont vues mais pas encore résolues",signals:["Il identifie clairement 1 ou 2 points de friction majeurs.","Il sait où ça bloque mais n'a pas encore trouvé comment débloquer durablement.","Réponse type : \"Le passage entre la production et la livraison est toujours chaotique — on a essayé mais ça revient.\""],dual:[{idx:'cir',text:"Le flux est irrégulier — des bouchons récurrents ralentissent sans bloquer totalement."},{idx:'ada',text:"Le système reconnaît ses frictions mais ses tentatives restent superficielles."}],note:"La conscience sans capacité à résoudre indique souvent un problème de design structurel. C'est là où ton intervention a le plus de valeur."},
+            high:{label:"Vivant — Les frictions sont des signaux, pas des fatalités",signals:["Il cartographie ses frictions avec précision — il sait exactement où, pourquoi, depuis quand.","Il traite les frictions comme des signaux du système plutôt que des problèmes isolés.","Les équipes terrain sont impliquées dans la résolution — elles ne subissent pas les solutions."],dual:[{idx:'cir',text:"Le flux est actif et conscient — les blocages sont traités à la racine."},{idx:'ada',text:"Le système apprend de ses frictions — chaque blocage résolu renforce la capacité d'adaptation."}],note:"Une organisation qui traite ses frictions comme des signaux vivants a déjà intégré une partie de ton paradigme — sans le nommer."}
+          }
+        },
+        {id:'s4q4',num:4,title:"Révision des processus",text:"Vos processus sont-ils revus régulièrement — ou restent-ils en place jusqu'à ce qu'ils créent une crise ?",indices:['ada','reg'],key:false,data:false},
+        {id:'s4q5',num:5,title:"Détection des dysfonctionnements",text:"Lorsqu'un processus dysfonctionne, comment l'organisation le détecte-t-elle — de façon proactive ou en réaction à une crise ?",indices:['cir','ada'],key:false,data:false},
+      ]},
+      {label:"Systèmes & stack technologique", questions:[
+        {id:'s4q6',num:6,title:"Stack technologique",text:"Quels sont les principaux outils par grande fonction : communication, projet, CRM, finance, RH, data/reporting ?",indices:['cir','res'],key:false,data:true},
+        {id:'s4q7',num:7,title:"Intégration des outils ⭐",text:"Ces outils communiquent-ils entre eux — ou chaque équipe travaille-t-elle dans son propre silo technologique ?",indices:['cir','ada'],key:true,data:true,
+          anchors:{
+            low:{label:"Dormance — Les outils reproduisent les silos humains",signals:["Chaque équipe a ses propres outils — aucune communication entre eux.","Les données sont ressaisies manuellement d'un système à l'autre.","Réponse type : \"Le commercial est sur HubSpot, la finance sur Excel, la production sur un outil maison.\""],dual:[{idx:'cir',text:"L'information est prisonnière de chaque outil — invisible au reste du système."},{idx:'ada',text:"Le système ne peut pas s'adapter rapidement — il ne se voit pas lui-même en temps réel."}],note:"Les silos technologiques sont le miroir exact des silos humains. Si les outils ne communiquent pas, les équipes ne communiquent probablement pas non plus."},
+            mid:{label:"Transition — Quelques ponts existent mais le système reste fragmenté",signals:["Certaines intégrations existent entre 2 ou 3 outils clés.","Une partie des données circule automatiquement, une autre est encore ressaisie.","Réponse type : \"On a connecté le CRM à la facturation, mais la production et les RH sont encore séparés.\""],dual:[{idx:'cir',text:"La circulation est partielle — certains flux sont fluides, d'autres restent manuels."},{idx:'ada',text:"Le système commence à se voir mais sa vision reste incomplète."}],note:"L'intention d'intégrer est déjà un signe de maturité systémique. Ce qui manque souvent c'est la vision d'ensemble."},
+            high:{label:"Vivant — Les outils forment un écosystème cohérent",signals:["Les outils majeurs sont intégrés — les données circulent automatiquement.","Il existe une vue consolidée accessible à tous les décideurs en temps réel.","Réponse type : \"Notre CRM, ERP et outil RH sont connectés — quand un client signe, la production est notifiée automatiquement.\""],dual:[{idx:'cir',text:"L'information circule librement — comme la sève dans un arbre, elle atteint chaque branche."},{idx:'ada',text:"Le système se voit en temps réel — il peut détecter et ajuster rapidement."}],note:"Un écosystème technologique intégré n'est pas une question de budget — c'est une question de vision systémique."}
+          }
+        },
+        {id:'s4q8',num:8,title:"Tableau de bord consolidé",text:"Avez-vous un tableau de bord opérationnel consolidé visible en temps réel ? Qui y a accès, quelle fréquence ?",indices:['cir','coh'],key:false,data:true},
+      ]},
+      {label:"Apprentissage opérationnel", questions:[
+        {id:'s4q9',num:9,title:"Apprentissage des échecs",text:"Quand un projet échoue, existe-t-il un mécanisme formel pour en tirer des enseignements collectifs ?",indices:['reg','ada'],key:false,data:false},
+        {id:'s4q10',num:10,title:"Systèmes zombies",text:"Y a-t-il des processus ou systèmes que vous savez obsolètes — maintenus par inertie ou manque de ressources ?",indices:['ada','res'],key:false,data:false},
+      ]}
+    ]
+  },
+  {
+    id:'s5', num:5, title:"Structure financière & Flux de valeur",
+    sub:"Comment la valeur est créée, distribuée et régénérée", icon:'🌊',
+    color:'#534AB7', bg:'#EEEDFE', dark:'#26215C',
+    subSections:[
+      {label:"Création & distribution de valeur", questions:[
+        {id:'s5q1',num:1,title:"Sources de revenus",text:"Quelles sont vos principales sources de revenus et leur poids relatif ?",indices:['res'],key:false,data:false},
+        {id:'s5q2',num:2,title:"Trajectoire du CA",text:"Quelle est la trajectoire du CA sur 3 ans — reflète-t-elle la santé réelle ou masque-t-elle des fragilités ?",indices:['res','coh'],key:false,data:false},
+        {id:'s5q3',num:3,title:"Revenus récurrents",text:"Quelle part des revenus est récurrente versus ponctuelle ou dépendante de quelques clients majeurs ?",indices:['res','ada'],key:false,data:false},
+        {id:'s5q4',num:4,title:"Distribution de la valeur ⭐",text:"Comment la valeur créée est-elle distribuée — entre actionnaires, direction, équipes, et réinvestissement ?",indices:['coh','vit'],key:true,data:false,
+          anchors:{
+            low:{label:"Dormance — La valeur est extraite, pas distribuée",signals:["La valeur remonte exclusivement vers le haut — actionnaires et direction.","Le réinvestissement dans l'activité est minimal ou différé en permanence.","Il hésite ou esquive la question — elle touche quelque chose de sensible.","Réponse type : \"On redistribue les bénéfices aux actionnaires — les équipes ont leurs salaires.\""],dual:[{idx:'coh',text:"L'écart entre valeurs proclamées et distribution réelle est le test ultime de cohérence."},{idx:'vit',text:"Les équipes qui ne voient pas la valeur revenir se désengagent lentement mais sûrement."}],note:"Cette question est souvent la plus inconfortable de tout l'audit. La façon dont il y répond — ou ne répond pas — est en elle-même un diagnostic."},
+            mid:{label:"Transition — La distribution existe mais reste opaque ou partielle",signals:["Une partie de la valeur revient aux équipes mais de façon non transparente.","Il connaît les chiffres mais ne les partage pas avec les équipes.","Réponse type : \"On a un système de primes mais les équipes ne comprennent pas toujours comment c'est calculé.\""],dual:[{idx:'coh',text:"Les intentions sont bonnes mais l'opacité crée un écart entre ce qui est dit et ce qui est perçu."},{idx:'vit',text:"L'engagement est conditionnel — les équipes participent sans comprendre leur part dans la valeur créée."}],note:"La transparence financière est souvent le dernier tabou dans les organisations. Quand elle commence à s'ouvrir, c'est un signal fort de transformation."},
+            high:{label:"Vivant — La valeur circule et nourrit tout l'écosystème",signals:["La distribution est transparente — les équipes comprennent comment elle est calculée.","Le réinvestissement est substantiel et visible — formation, innovation, bien-être.","Réponse type : \"On partage nos comptes avec les équipes chaque trimestre — on décide ensemble.\""],dual:[{idx:'coh',text:"Ce que l'organisation fait avec l'argent dit ce qu'elle est vraiment."},{idx:'vit',text:"Les équipes sont nourries par la valeur qu'elles créent — l'engagement devient naturel."}],note:"Une organisation qui partage ouvertement sa valeur financière traite ses équipes comme des partenaires de l'écosystème."}
+          }
+        },
+      ]},
+      {label:"Investissement & régénération", questions:[
+        {id:'s5q5',num:5,title:"Investissement régénération",text:"Quelle part des ressources est investie dans le développement des compétences, l'innovation, la régénération ?",indices:['reg','ada'],key:false,data:false},
+        {id:'s5q6',num:6,title:"Réserve de trésorerie",text:"Votre organisation dispose-t-elle d'une réserve suffisante pour absorber un choc inattendu ?",indices:['res'],key:false,data:false},
+        {id:'s5q7',num:7,title:"Investissements différés",text:"Y a-t-il des investissements différés depuis longtemps — technologie, formation — par pression court-terme ?",indices:['reg','ada'],key:false,data:false},
+      ]},
+      {label:"Pilotage financier & data", questions:[
+        {id:'s5q8',num:8,title:"Outils de pilotage financier",text:"Quels outils pour le pilotage financier — comptabilité, trésorerie, reporting ? Qui produit, qui consulte, quelle fréquence ?",indices:['cir','coh'],key:false,data:true},
+        {id:'s5q9',num:9,title:"Valeur non-financière ⭐",text:"Mesurez-vous d'autres formes de valeur — impact social, satisfaction client, valeur perçue par les équipes ?",indices:['coh','reg'],key:true,data:true,
+          anchors:{
+            low:{label:"Dormance — La valeur se réduit à ce qui est chiffrable",signals:["La valeur est uniquement financière — CA, marges, EBITDA.","La question crée une incompréhension — \"on est une entreprise, pas une ONG\".","Réponse type : \"Non, on mesure ce qui compte vraiment — les chiffres. Le reste c'est du ressenti.\""],dual:[{idx:'coh',text:"Ce que l'organisation mesure révèle ce qu'elle valorise — et ce qu'elle est vraiment."},{idx:'reg',text:"Un système qui ne mesure que l'extraction ne sait pas ce qu'il régénère ni ce qu'il détruit."}],note:"C'est ici que ta vision trouve sa limite d'accueil. Un dirigeant qui rejette toute valeur non-financière n'est pas encore prêt — ou aura besoin d'un chemin plus long."},
+            mid:{label:"Transition — La valeur élargie est sentie mais pas encore mesurée",signals:["Il mesure la satisfaction client — NPS, avis — mais peu de choses au-delà.","Il parle de l'impact avec conviction mais sans indicateurs formels.","Réponse type : \"On fait un NPS mais pour le reste on sait qu'on a un impact sans l'avoir formalisé.\""],dual:[{idx:'coh',text:"L'intention d'élargir la mesure existe — mais l'écart entre valorisé et mesuré crée une incohérence."},{idx:'reg',text:"Le système commence à voir au-delà de l'extraction — il cherche à comprendre ce qu'il nourrit."}],note:"C'est le territoire le plus fertile pour ton intervention. Ce dirigeant a l'intuition — il lui manque le cadre et les outils. C'est exactement ce que tu apportes."},
+            high:{label:"Vivant — La valeur est mesurée dans toute sa complexité",signals:["Il mesure activement plusieurs formes — NPS, engagement équipes, impact environnemental.","Ces indicateurs non-financiers alimentent réellement les décisions stratégiques.","Réponse type : \"Ces indicateurs ont autant de poids dans nos décisions que nos marges.\"","Il peut citer une décision où un indicateur non-financier a prévalu sur le financier."],dual:[{idx:'coh',text:"Ce que l'organisation mesure est parfaitement aligné avec ce qu'elle dit être."},{idx:'reg',text:"Le système sait ce qu'il produit, consomme, et régénère — il se pilote comme un écosystème vivant."}],note:"Cette organisation a déjà franchi le seuil conceptuel que tu proposes. Ton rôle n'est pas d'introduire une nouvelle vision — c'est de lui donner les outils pour aller plus loin."}
+          }
+        },
+        {id:'s5q10',num:10,title:"Dimensions non mesurées",text:"Y a-t-il des dimensions de votre santé financière que vous ne mesurez pas aujourd'hui ?",indices:['reg'],key:false,data:true},
+      ]}
+    ]
+  }
+];
+
+const ORGANISMS = [
+  {name:'La Graine',range:[1,2.5],text:"Cette organisation porte en elle un potentiel immense — mais les conditions de germination ne sont pas encore réunies. Les connexions sont fragiles, l'énergie se cherche, les cycles d'apprentissage ne se ferment pas encore. Ce n'est pas un échec : c'est un point de départ. La graine sait déjà ce qu'elle deviendra."},
+  {name:'Le Plant Émergent',range:[2.5,3.5],text:"Quelque chose pousse. Cette organisation a trouvé des ancrages — certains piliers sont solides, d'autres encore en construction. L'énergie circule par moments, les connexions se tissent progressivement. La prochaine phase est décisive : elle demandera de nourrir ce qui est fragile sans étouffer ce qui émerge."},
+  {name:"L'Arbre Jeune",range:[3.5,4],text:"Cette organisation commence à tenir debout seule. Les racines s'installent, le tronc se forme, les premières branches s'étendent. Il y a encore des zones de fragilité — des piliers qui demandent attention et soin. Mais la direction est juste. Ce qui a été planté commence à donner de l'ombre."},
+  {name:'La Forêt en Croissance',range:[4,4.5],text:"Cette organisation ressemble à une forêt jeune — dense, vivante, traversée par de l'énergie. Les connexions sont réelles, les cycles fonctionnent, la diversité commence à s'exprimer. Il reste à approfondir les racines et à laisser l'intelligence collective s'exprimer pleinement."},
+  {name:"L'Écosystème Vivant",range:[4.5,5.1],text:"Cette organisation est un écosystème à part entière. Elle s'auto-régule, elle apprend, elle se régénère. Les piliers du vivant sont intégrés — pas comme des pratiques, mais comme des réflexes. Ce que la nature a mis des millions d'années à perfectionner, cette organisation est en train de l'incarner."},
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const scores = {};
+let radarChart = null;
+const lineCharts = {};
+
+function getAllQuestions(){
+  const qs=[];
+  SECTIONS.forEach(s=>s.subSections.forEach(ss=>ss.questions.forEach(q=>qs.push(q))));
+  return qs;
+}
+
+function getScore(id){return scores[id]||3;}
+
+function calcIndex(indexId){
+  const qs=getAllQuestions().filter(q=>q.indices.includes(indexId));
+  if(!qs.length)return 0;
+  const sum=qs.reduce((a,q)=>a+getScore(q.id),0);
+  return Math.round((sum/qs.length)*10)/10;
+}
+
+function calcAll(){return INDICES.map(i=>calcIndex(i.id));}
+
+function getOrganism(avg){
+  for(const o of ORGANISMS){if(avg>=o.range[0]&&avg<o.range[1])return o;}
+  return ORGANISMS[ORGANISMS.length-1];
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function renderQuestions(){
+  const container=document.getElementById('questionsContainer');
+  container.innerHTML='';
+  SECTIONS.forEach(s=>{
+    const block=document.createElement('div');
+    block.className='section-block';
+    // Header
+    const hdr=document.createElement('div');
+    hdr.className='section-header';
+    hdr.style.background=s.bg;
+    hdr.innerHTML=`<div class="section-icon" style="background:${s.bg}">${s.icon}</div><div class="section-meta"><div class="s-num" style="color:${s.color}">Section ${s.num} sur 5</div><h2 style="color:${s.dark}">${s.title}</h2><div class="s-sub">${s.sub}</div></div>`;
+    block.appendChild(hdr);
+    s.subSections.forEach(ss=>{
+      const subLbl=document.createElement('div');
+      subLbl.className='sub-label';
+      subLbl.textContent=ss.label;
+      block.appendChild(subLbl);
+      ss.questions.forEach(q=>{
+        block.appendChild(renderQuestion(q,s));
+      });
+    });
+    container.appendChild(block);
+  });
+}
+
+function renderQuestion(q,s){
+  const card=document.createElement('div');
+  let cls='q-card';
+  if(q.key&&q.data)cls+=' key-data-q';
+  else if(q.key)cls+=' key-q';
+  else if(q.data)cls+=' data-q';
+  card.className=cls;
+
+  const numBg=q.key?s.bg:(q.data?'#FAEEDA':s.bg);
+  const numColor=q.key?s.dark:(q.data?'#633806':s.dark);
+
+  let badgesHtml='';
+  if(q.key)badgesHtml+=`<span class="q-badge q-badge-key">⭐ Question clé</span>`;
+  if(q.data)badgesHtml+=`<span class="q-badge q-badge-data">📊 Data</span>`;
+
+  const indicesHtml=q.indices.map(id=>{
+    const idx=INDICES.find(i=>i.id===id);
+    return `<span class="q-index-tag" style="background:${idx.bg};color:${idx.dark}">${idx.icon} ${idx.name}</span>`;
+  }).join('');
+
+  card.innerHTML=`
+    <div class="q-top">
+      <div class="q-num-badge" style="background:${numBg};color:${numColor}">${q.num}</div>
+      <div class="q-content">
+        <div class="q-title">${q.title}</div>
+        ${badgesHtml?`<div class="q-badges">${badgesHtml}</div>`:''}
+        <div class="q-indices-row">${indicesHtml}</div>
+      </div>
+    </div>
+    <div class="q-slider">
+      <div class="slider-row">
+        <input type="range" min="1" max="5" step="0.5" value="${getScore(q.id)}" id="range_${q.id}" oninput="onScore('${q.id}',this.value)">
+        <span class="slider-val" id="val_${q.id}">${getScore(q.id)}</span>
+      </div>
+      <div class="slider-labels"><span>Dormance (1)</span><span>Transition (3)</span><span>Vivant (5)</span></div>
+    </div>
+  `;
+
+  if(q.key&&q.anchors){
+    const toggle=document.createElement('div');
+    toggle.className='anchor-toggle';
+    toggle.innerHTML=`<span class="anchor-toggle-label">Voir le référentiel d'ancres</span><span class="anchor-toggle-icon" id="icon_${q.id}">▼</span>`;
+    toggle.onclick=()=>toggleAnchor(q.id);
+    card.appendChild(toggle);
+
+    const panel=document.createElement('div');
+    panel.className='anchor-panel';
+    panel.id=`anchor_${q.id}`;
+    panel.innerHTML=renderAnchorContent(q);
+    card.appendChild(panel);
+  }
+
+  return card;
+}
+
+function renderAnchorContent(q){
+  const levels=[
+    {key:'low',score:'1–2',bg:'#FDF0EE',dotBg:'#FAECE7',dotColor:'#D85A30'},
+    {key:'mid',score:'3–4',bg:'#FAFAF6',dotBg:'#FAEEDA',dotColor:'#BA7517'},
+    {key:'high',score:'5',bg:'#F0FAF5',dotBg:'#E1F5EE',dotColor:'#1D9E75'},
+  ];
+  return levels.map(l=>{
+    const a=q.anchors[l.key];
+    const signals=a.signals.map(s=>`<li>${s}</li>`).join('');
+    const dual=a.dual.map(d=>{
+      const idx=INDICES.find(i=>i.id===d.idx);
+      return `<div class="anchor-idx-box"><div class="anchor-idx-label" style="color:${idx.color}">${idx.icon} ${idx.name}</div><div class="anchor-idx-text">${d.text}</div></div>`;
+    }).join('');
+    return `
+      <div class="anchor-level" style="background:${l.bg}">
+        <div class="anchor-level-header">
+          <div class="anchor-score-dot" style="background:${l.dotBg};color:${l.dotColor}">${l.score}</div>
+          <div class="anchor-level-label">${a.label}</div>
+        </div>
+        <ul class="anchor-signals">${signals}</ul>
+        <div class="anchor-dual">${dual}</div>
+        <div class="anchor-note">${a.note}</div>
+      </div>`;
+  }).join('');
+}
+
+function toggleAnchor(qId){
+  const panel=document.getElementById(`anchor_${qId}`);
+  const icon=document.getElementById(`icon_${qId}`);
+  const visible=panel.classList.contains('visible');
+  panel.classList.toggle('visible',!visible);
+  icon.classList.toggle('open',!visible);
+}
+
+function renderSidebar(){
+  const container=document.getElementById('indicesSidebar');
+  container.innerHTML='';
+  const vals=calcAll();
+  INDICES.forEach((idx,i)=>{
+    const v=vals[i];
+    const pct=Math.round((v/5)*100);
+    container.innerHTML+=`
+      <div class="index-row">
+        <div class="index-name" style="color:${idx.dark};min-width:130px">${idx.icon} ${idx.name}</div>
+        <div class="index-bar-wrap"><div class="index-bar" id="bar_${idx.id}" style="width:${pct}%;background:${idx.color}"></div></div>
+        <div class="index-score-val" style="color:${idx.color}" id="sideval_${idx.id}">${v}</div>
+      </div>`;
+  });
+}
+
+function renderCharts(){
+  const grid=document.getElementById('chartsGrid');
+  grid.innerHTML='';
+  INDICES.forEach(idx=>{
+    const qs=getAllQuestions().filter(q=>q.indices.includes(idx.id));
+    const card=document.createElement('div');
+    card.className='chart-card';
+    const score=calcIndex(idx.id);
+    card.innerHTML=`
+      <div class="chart-card-header">
+        <div class="chart-card-name" style="color:${idx.dark}">${idx.icon} ${idx.name}</div>
+        <div class="chart-card-score" style="color:${idx.color}">${score}<span style="font-size:12px;color:var(--text-h)">/5</span></div>
+      </div>
+      <canvas id="chart_${idx.id}" height="160"></canvas>`;
+    grid.appendChild(card);
+
+    setTimeout(()=>{
+      const ctx=document.getElementById(`chart_${idx.id}`).getContext('2d');
+      if(lineCharts[idx.id])lineCharts[idx.id].destroy();
+      lineCharts[idx.id]=new Chart(ctx,{
+        type:'bar',
+        data:{
+          labels:qs.map(q=>`S${q.id.slice(1,2)}·Q${q.id.slice(3)}`),
+          datasets:[{
+            data:qs.map(q=>getScore(q.id)),
+            backgroundColor:qs.map(q=>q.key?idx.color:idx.color+'66'),
+            borderColor:idx.color,
+            borderWidth:1,
+            borderRadius:3,
+          }]
+        },
+        options:{
+          responsive:true,
+          plugins:{legend:{display:false},tooltip:{callbacks:{title:([i])=>qs[i.dataIndex].title,label:(i)=>`Score : ${i.raw}/5`}}},
+          scales:{
+            y:{min:0,max:5,ticks:{stepSize:1,font:{size:10}},grid:{color:'rgba(0,0,0,0.05)'}},
+            x:{ticks:{font:{size:9}},grid:{display:false}}
+          }
+        }
+      });
+    },50);
+  });
+}
+
+function updateRadar(){
+  const vals=calcAll();
+  if(radarChart){radarChart.destroy();}
+  const ctx=document.getElementById('radarChart').getContext('2d');
+  radarChart=new Chart(ctx,{
+    type:'radar',
+    data:{
+      labels:INDICES.map(i=>`${i.icon} ${i.name}`),
+      datasets:[{
+        data:vals,
+        backgroundColor:'rgba(29,158,117,0.1)',
+        borderColor:'#1D9E75',
+        borderWidth:2,
+        pointBackgroundColor:INDICES.map(i=>i.color),
+        pointBorderColor:'#fff',
+        pointBorderWidth:2,
+        pointRadius:4,
+      }]
+    },
+    options:{
+      responsive:false,
+      scales:{r:{min:0,max:5,stepSize:1,ticks:{display:false},grid:{color:'rgba(28,28,26,0.08)'},pointLabels:{font:{size:9,family:"'DM Sans'"},color:'#6B6B65'},angleLines:{color:'rgba(28,28,26,0.08)'}}},
+      plugins:{legend:{display:false}}
+    }
+  });
+}
+
+function updatePortrait(){
+  const vals=calcAll();
+  const avg=Math.round((vals.reduce((a,b)=>a+b,0)/vals.length)*10)/10;
+  const org=getOrganism(avg);
+  const minI=vals.indexOf(Math.min(...vals));
+  const maxI=vals.indexOf(Math.max(...vals));
+  const client=document.getElementById('clientName').value||'l\'organisation';
+  const date=document.getElementById('clientDate').value;
+
+  document.getElementById('portraitOrganism').textContent=org.name;
+  document.getElementById('portraitScore').textContent=`Score global : ${avg}/5${date?' · Audit du '+new Date(date).toLocaleDateString('fr-FR'):''}`;
+  document.getElementById('portraitText').textContent=org.text;
+
+  const levers=document.getElementById('portraitLevers');
+  levers.innerHTML=`
+    <div class="lever-box">
+      <div class="lever-label">Indice le plus vivant</div>
+      <div class="lever-val">${INDICES[maxI].icon} ${INDICES[maxI].name} — ${vals[maxI]}/5</div>
+    </div>
+    <div class="lever-box">
+      <div class="lever-label">Levier prioritaire</div>
+      <div class="lever-val">${INDICES[minI].icon} ${INDICES[minI].name} — ${vals[minI]}/5</div>
+    </div>`;
+}
+
+function updateChartScores(){
+  INDICES.forEach((idx,i)=>{
+    const score=calcIndex(idx.id);
+    const el=document.querySelector(`#chart_${idx.id}`)?.closest('.chart-card')?.querySelector('.chart-card-score');
+    if(el)el.innerHTML=`${score}<span style="font-size:12px;color:var(--text-h)">/5</span>`;
+    const chart=lineCharts[idx.id];
+    if(chart){
+      const qs=getAllQuestions().filter(q=>q.indices.includes(idx.id));
+      chart.data.datasets[0].data=qs.map(q=>getScore(q.id));
+      chart.update('none');
+    }
+    const barEl=document.getElementById(`bar_${idx.id}`);
+    if(barEl)barEl.style.width=Math.round((score/5)*100)+'%';
+    const valEl=document.getElementById(`sideval_${idx.id}`);
+    if(valEl)valEl.textContent=score;
+  });
+}
+
+function onScore(id,val){
+  scores[id]=parseFloat(val);
+  document.getElementById(`val_${id}`).textContent=val;
+  updateChartScores();
+  updateRadar();
+  updatePortrait();
+}
+
+function copyPortrait(){
+  const org=document.getElementById('portraitOrganism').textContent;
+  const score=document.getElementById('portraitScore').textContent;
+  const text=document.getElementById('portraitText').textContent;
+  const vals=calcAll();
+  const indicesText=INDICES.map((idx,i)=>`${idx.icon} ${idx.name} : ${vals[i]}/5`).join('\n');
+  const client=document.getElementById('clientName').value||'—';
+  const full=`ECOSYSTEM INTELLIGENCE SCORING™\nRinki Ohen Conseil\n\nClient : ${client}\n${score}\n\nPortrait : ${org}\n\n${text}\n\nIndices de vitalité :\n${indicesText}`;
+  navigator.clipboard.writeText(full).then(()=>{
+    const btn=document.querySelector('.btn-copy');
+    btn.textContent='✓ Copié !';
+    setTimeout(()=>btn.textContent='Copier pour Notion',2000);
+  });
+}
+
+function resetAll(){
+  getAllQuestions().forEach(q=>{
+    delete scores[q.id];
+    const r=document.getElementById(`range_${q.id}`);
+    const v=document.getElementById(`val_${q.id}`);
+    if(r)r.value=3;
+    if(v)v.textContent=3;
+  });
+  document.getElementById('clientName').value='';
+  document.getElementById('clientDate').value='';
+  updateChartScores();
+  updateRadar();
+  updatePortrait();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+renderQuestions();
+renderSidebar();
+renderCharts();
+updateRadar();
+updatePortrait();
+</script>
+</body>
+</html>
